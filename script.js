@@ -20,7 +20,7 @@ const PHOTOS = [
   { src: 'photos/5.jpg', caption: 'Лучший подарок^^' },
   { src: 'photos/6.jpg', caption: '' },
   { src: 'photos/7.png', caption: 'Котик UwU' },
-  { src: 'photos/8.jpeg', caption: 'Первый подарок' },
+  { src: 'photos/8.png', caption: 'Первый подарок' },
 ];
 
 
