@@ -1,25 +1,28 @@
-// ==========================================
-// 1. НАСТРОЙКИ — поменяй под себя
-// ==========================================
 
-// 📅 Дата начала отношений (локальное время)
 const START_DATE = new Date('2026-11-01T20:50:00');
 
-// 💌 Текст письма
-const LETTER_TEXT = `С Новым Годом, моя любимая!
+const LETTER_TEXT = `С Новым Годом, моя зайка!
 
-Пусть этот год будет для тебя волшебным — полным счастья, тепла и вдохновения. Пусть сбывается всё, о чём ты мечтаешь, а я буду рядом и помогу этому случиться.
+Пусть этот год будет для тебя волшебным - полным счастья, тепла и вдохновения. Пусть сбывается всё, о чём ты мечтаешь, а я буду рядом и помогу этому случиться.
 
 Спасибо, что ты есть. За твой смех, за твои глаза, за каждый день, который ты делаешь ярче.
 
 Я тебя очень люблю.`;
 
-const TYPING_SPEED = 38; // мс между символами
+const TYPING_SPEED = 38;
 
 
-// ==========================================
-// 2. СНЕЖИНКИ
-// ==========================================
+const PHOTOS = [
+  { src: 'photos/1.jpg', caption: 'Наша первое фото' },
+  { src: 'photos/2.jpg', caption: 'Стичи' },
+  { src: 'photos/3.jpg', caption: 'Подарок от тебя' },
+  { src: 'photos/4.jpg', caption: 'Мы <3' },
+  { src: 'photos/5.jpg', caption: 'Лучший подарок' },
+  { src: 'photos/6.jpg', caption: '' },
+];
+
+
+
 const snowContainer = document.getElementById('snow');
 const snowflakes = ['❄', '❅', '❆', '•', '*'];
 
@@ -42,9 +45,6 @@ for (let i = 0; i < 30; i++) {
 }
 
 
-// ==========================================
-// 3. МИГАЮЩИЕ ЗВЁЗДЫ
-// ==========================================
 const starsContainer = document.getElementById('stars');
 const STAR_COUNT = 40;
 
@@ -63,9 +63,6 @@ for (let i = 0; i < STAR_COUNT; i++) {
 }
 
 
-// ==========================================
-// 4. ГИРЛЯНДА
-// ==========================================
 function buildGarland() {
   const svg = document.getElementById('garland');
   if (!svg) return;
@@ -148,9 +145,7 @@ window.addEventListener('resize', () => {
 });
 
 
-// ==========================================
-// 5. СВЕЧЕНИЕ ПОД КУРСОРОМ
-// ==========================================
+
 const glow = document.getElementById('cursorGlow');
 
 let targetX = window.innerWidth / 2;
@@ -191,9 +186,6 @@ window.addEventListener('mouseleave', () => {
 });
 
 
-// ==========================================
-// 6. СЧЁТЧИК «МЫ ВМЕСТЕ»
-// ==========================================
 const elDays    = document.getElementById('days');
 const elHours   = document.getElementById('hours');
 const elMinutes = document.getElementById('minutes');
@@ -259,9 +251,6 @@ updateCounter();
 setInterval(updateCounter, 1000);
 
 
-// ==========================================
-// 7. ПИСЬМО С ПЕЧАТАЮЩИМСЯ ТЕКСТОМ
-// ==========================================
 const btn      = document.getElementById('btn');
 const overlay  = document.getElementById('letterOverlay');
 const closeBtn = document.getElementById('letterClose');
@@ -301,7 +290,6 @@ function openLetter() {
 
   overlay.classList.add('open');
   overlay.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
 
   setTimeout(() => {
     if (overlay.classList.contains('open')) {
@@ -313,7 +301,6 @@ function openLetter() {
 function closeLetter() {
   overlay.classList.remove('open');
   overlay.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
 
   if (typingTimer) {
     clearInterval(typingTimer);
@@ -328,8 +315,153 @@ overlay.addEventListener('click', (e) => {
   if (e.target === overlay) closeLetter();
 });
 
+
+const galleryBtn   = document.getElementById('galleryBtn');
+const galleryOverlay = document.getElementById('galleryOverlay');
+const galleryClose = document.getElementById('galleryClose');
+const galleryGrid  = document.getElementById('galleryGrid');
+
+const lightbox           = document.getElementById('lightbox');
+const lightboxImg        = document.getElementById('lightboxImg');
+const lightboxPlaceholder = document.getElementById('lightboxPlaceholder');
+const lightboxCaption    = document.getElementById('lightboxCaption');
+const lightboxClose      = document.getElementById('lightboxClose');
+const lightboxPrev       = document.getElementById('lightboxPrev');
+const lightboxNext       = document.getElementById('lightboxNext');
+
+let currentPhotoIndex = 0;
+
+function buildGallery() {
+  galleryGrid.innerHTML = '';
+
+  if (!PHOTOS.length) {
+    const empty = document.createElement('p');
+    empty.className = 'gallery-empty';
+    empty.textContent = 'Скоро здесь появятся наши фото 💖';
+    galleryGrid.appendChild(empty);
+    return;
+  }
+
+  PHOTOS.forEach((photo, i) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'gallery-item';
+    item.style.setProperty('--i', i);
+    item.setAttribute('aria-label', photo.caption || `Фото ${i + 1}`);
+
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.alt = photo.caption || '';
+    img.src = photo.src;
+    img.addEventListener('error', () => item.classList.add('missing'));
+
+    const cap = document.createElement('span');
+    cap.className = 'gallery-caption';
+    cap.textContent = photo.caption || '';
+
+    item.append(img, cap);
+    item.addEventListener('click', () => openLightbox(i));
+
+    galleryGrid.appendChild(item);
+  });
+}
+
+function openGallery() {
+  galleryOverlay.classList.add('open');
+  galleryOverlay.setAttribute('aria-hidden', 'false');
+}
+
+function closeGallery() {
+  galleryOverlay.classList.remove('open');
+  galleryOverlay.setAttribute('aria-hidden', 'true');
+}
+
+function showPhoto(index) {
+  if (!PHOTOS.length) return;
+
+  currentPhotoIndex = (index + PHOTOS.length) % PHOTOS.length;
+  const photo = PHOTOS[currentPhotoIndex];
+
+  lightboxImg.classList.remove('hidden');
+  lightboxPlaceholder.classList.remove('show');
+
+  lightboxImg.onerror = () => {
+    lightboxImg.classList.add('hidden');
+    lightboxPlaceholder.classList.add('show');
+  };
+
+  lightboxImg.src = photo.src;
+  lightboxImg.alt = photo.caption || '';
+  lightboxCaption.textContent = photo.caption || '';
+
+  if (lightboxImg.complete && lightboxImg.naturalWidth === 0) {
+    lightboxImg.onerror();
+  }
+}
+
+function openLightbox(index) {
+  showPhoto(index);
+  lightbox.classList.add('open');
+  lightbox.setAttribute('aria-hidden', 'false');
+}
+
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  lightbox.setAttribute('aria-hidden', 'true');
+}
+
+galleryBtn.addEventListener('click', openGallery);
+galleryClose.addEventListener('click', closeGallery);
+
+galleryOverlay.addEventListener('click', (e) => {
+  if (e.target === galleryOverlay) closeGallery();
+});
+
+lightboxClose.addEventListener('click', closeLightbox);
+
+lightbox.addEventListener('click', (e) => {
+  if (e.target === lightbox) closeLightbox();
+});
+
+lightboxPrev.addEventListener('click', () => showPhoto(currentPhotoIndex - 1));
+lightboxNext.addEventListener('click', () => showPhoto(currentPhotoIndex + 1));
+
+// Свайпы в лайтбоксе
+let touchStartX = null;
+
+lightbox.addEventListener('touchstart', (e) => {
+  touchStartX = e.touches[0].clientX;
+}, { passive: true });
+
+lightbox.addEventListener('touchend', (e) => {
+  if (touchStartX === null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) {
+    showPhoto(currentPhotoIndex + (dx < 0 ? 1 : -1));
+  }
+  touchStartX = null;
+}, { passive: true });
+
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && overlay.classList.contains('open')) {
-    closeLetter();
+  if (e.key === 'Escape') {
+    if (lightbox.classList.contains('open')) {
+      closeLightbox();
+      return;
+    }
+    if (galleryOverlay.classList.contains('open')) {
+      closeGallery();
+      return;
+    }
+    if (overlay.classList.contains('open')) {
+      closeLetter();
+      return;
+    }
+  }
+
+  if (lightbox.classList.contains('open')) {
+    if (e.key === 'ArrowLeft') showPhoto(currentPhotoIndex - 1);
+    if (e.key === 'ArrowRight') showPhoto(currentPhotoIndex + 1);
   }
 });
+
+buildGallery();
