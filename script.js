@@ -1,4 +1,25 @@
-// ===== Снежинки =====
+// ==========================================
+// 1. НАСТРОЙКИ — поменяй под себя
+// ==========================================
+
+// 📅 Дата начала отношений (локальное время)
+const START_DATE = new Date('2026-11-01T20:50:00');
+
+// 💌 Текст письма
+const LETTER_TEXT = `С Новым Годом, моя любимая!
+
+Пусть этот год будет для тебя волшебным — полным счастья, тепла и вдохновения. Пусть сбывается всё, о чём ты мечтаешь, а я буду рядом и помогу этому случиться.
+
+Спасибо, что ты есть. За твой смех, за твои глаза, за каждый день, который ты делаешь ярче.
+
+Я тебя очень люблю.`;
+
+const TYPING_SPEED = 38; // мс между символами
+
+
+// ==========================================
+// 2. СНЕЖИНКИ
+// ==========================================
 const snowContainer = document.getElementById('snow');
 const snowflakes = ['❄', '❅', '❆', '•', '*'];
 
@@ -10,81 +31,126 @@ function createSnowflake() {
   flake.style.fontSize = (Math.random() * 15 + 8) + 'px';
   flake.style.animationDuration = (Math.random() * 5 + 5) + 's';
   flake.style.opacity = Math.random() * 0.5 + 0.4;
+
   snowContainer.appendChild(flake);
   setTimeout(() => flake.remove(), 12000);
 }
+
 setInterval(createSnowflake, 150);
-for (let i = 0; i < 30; i++) setTimeout(createSnowflake, i * 100);
-
-// ===== Письмо =====
-const btn        = document.getElementById('btn');
-const overlay    = document.getElementById('letterOverlay');
-const closeBtn   = document.getElementById('letterClose');
-const letterEl   = overlay.querySelector('.letter');
-const textEl     = document.getElementById('letterText');
-
-// ✏️ ЗДЕСЬ ТВОЙ ТЕКСТ — меняй как угодно
-const LETTER_TEXT = `С Новым Годом, моя любимая!
-
-Пусть этот год будет для тебя волшебным — полным счастья, тепла и вдохновения. Пусть сбывается всё, о чём ты мечтаешь, а я буду рядом и помогу этому случиться.
-
-Спасибо, что ты есть. За твой смех, за твои глаза, за каждый день, который ты делаешь ярче.
-
-Я тебя очень люблю.`;
-
-const TYPING_SPEED = 38; // мс между символами
-let typingTimer = null;
-
-function startTyping() {
-  textEl.textContent = '';
-  textEl.classList.remove('done');
-
-  const chars = Array.from(LETTER_TEXT); // безопасно для эмодзи
-  let i = 0;
-
-  typingTimer = setInterval(() => {
-    if (i < chars.length) {
-      textEl.textContent += chars[i];
-      i++;
-      // автоскролл, если письмо длинное
-      if (letterEl.scrollHeight > letterEl.clientHeight) {
-        letterEl.scrollTop = letterEl.scrollHeight;
-      }
-    } else {
-      clearInterval(typingTimer);
-      typingTimer = null;
-      textEl.classList.add('done');
-    }
-  }, TYPING_SPEED);
+for (let i = 0; i < 30; i++) {
+  setTimeout(createSnowflake, i * 100);
 }
 
-function openLetter() {
-  overlay.classList.add('open');
-  overlay.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
 
-  // печатаем после того, как письмо «вылетело» (≈ 0.9s)
-  setTimeout(() => {
-    if (overlay.classList.contains('open')) startTyping();
-  }, 950);
+// ==========================================
+// 3. МИГАЮЩИЕ ЗВЁЗДЫ
+// ==========================================
+const starsContainer = document.getElementById('stars');
+const STAR_COUNT = 40;
+
+for (let i = 0; i < STAR_COUNT; i++) {
+  const star = document.createElement('span');
+  star.className = 'star';
+
+  const size = Math.random() * 3 + 1.5;
+  star.style.setProperty('--size', size + 'px');
+  star.style.left = Math.random() * 100 + 'vw';
+  star.style.top = Math.random() * 100 + 'vh';
+  star.style.setProperty('--dur', (Math.random() * 2.5 + 1.5) + 's');
+  star.style.setProperty('--delay', (Math.random() * 3) + 's');
+
+  starsContainer.appendChild(star);
 }
 
-function closeLetter() {
-  overlay.classList.remove('open');
-  overlay.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
-  if (typingTimer) { clearInterval(typingTimer); typingTimer = null; }
+
+// ==========================================
+// 4. ГИРЛЯНДА
+// ==========================================
+function buildGarland() {
+  const svg = document.getElementById('garland');
+  if (!svg) return;
+
+  svg.innerHTML = '';
+
+  const W = window.innerWidth;
+  const H = 190;
+  if (!W) return;
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+
+  const scallops  = Math.max(2, Math.round(W / 220));
+  const scallopW  = W / scallops;
+  const topY      = 22;
+  const peakDroop = Math.min(105, scallopW * 0.42);
+  const ctrlY     = 2 * peakDroop - topY;
+
+  let d = `M 0 ${topY}`;
+  for (let i = 0; i < scallops; i++) {
+    const startX = i * scallopW;
+    const endX   = (i + 1) * scallopW;
+    const ctrlX  = startX + scallopW / 2;
+    d += ` Q ${ctrlX} ${ctrlY} ${endX} ${topY}`;
+  }
+
+  const NS = 'http://www.w3.org/2000/svg';
+
+  const wire = document.createElementNS(NS, 'path');
+  wire.setAttribute('d', d);
+  wire.setAttribute('fill', 'none');
+  wire.setAttribute('stroke', 'rgba(190, 170, 130, 0.45)');
+  wire.setAttribute('stroke-width', '2');
+  wire.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(wire);
+
+  const pathLength = wire.getTotalLength();
+  const spacing = 42;
+  const bulbCount = Math.max(6, Math.floor(pathLength / spacing));
+
+  const colors = [
+    '#ff3d7f',
+    '#ffd54a',
+    '#5ef2ff',
+    '#b86bff',
+    '#ff9a3d',
+    '#4dff88'
+  ];
+
+  for (let i = 0; i < bulbCount; i++) {
+    const t = (i + 0.5) / bulbCount;
+    const pt = wire.getPointAtLength(t * pathLength);
+    const col = colors[i % colors.length];
+
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'bulb');
+    g.style.setProperty('--c', col);
+    g.style.animationDelay = (Math.random() * 2.4).toFixed(2) + 's';
+    g.style.animationDuration = (1.4 + Math.random() * 1.4).toFixed(2) + 's';
+
+    const light = document.createElementNS(NS, 'circle');
+    light.setAttribute('cx', pt.x);
+    light.setAttribute('cy', pt.y + 6);
+    light.setAttribute('r', 5.5);
+    light.setAttribute('fill', col);
+
+    g.appendChild(light);
+    svg.appendChild(g);
+  }
 }
 
-btn.addEventListener('click', openLetter);
-closeBtn.addEventListener('click', closeLetter);
-overlay.addEventListener('click', (e) => {
-  if (e.target === overlay) closeLetter(); // клик по фону
+buildGarland();
+
+let garlandResizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(garlandResizeTimer);
+  garlandResizeTimer = setTimeout(buildGarland, 200);
 });
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && overlay.classList.contains('open')) closeLetter();
-});
-// ===== Свечение под курсором =====
+
+
+// ==========================================
+// 5. СВЕЧЕНИЕ ПОД КУРСОРОМ
+// ==========================================
 const glow = document.getElementById('cursorGlow');
 
 let targetX = window.innerWidth / 2;
@@ -94,14 +160,15 @@ let currentY = targetY;
 let rafId = null;
 
 function animateGlow() {
-  // плавное «догоняние» курсора (easing)
   currentX += (targetX - currentX) * 0.15;
   currentY += (targetY - currentY) * 0.15;
 
   glow.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
 
-  // если ещё не доехали — продолжаем
-  if (Math.abs(targetX - currentX) > 0.5 || Math.abs(targetY - currentY) > 0.5) {
+  if (
+    Math.abs(targetX - currentX) > 0.5 ||
+    Math.abs(targetY - currentY) > 0.5
+  ) {
     rafId = requestAnimationFrame(animateGlow);
   } else {
     rafId = null;
@@ -123,26 +190,32 @@ window.addEventListener('mouseleave', () => {
   glow.classList.remove('visible');
 });
 
-// Поддержка касаний (если убрал media-query выше)
-window.addEventListener('touchmove', (e) => {
-  const t = e.touches[0];
-  if (!t) return;
-  glow.classList.add('visible');
-  moveGlow(t.clientX, t.clientY);
-}, { passive: true });
 
-window.addEventListener('touchend', () => {
-  glow.classList.remove('visible');
-});
-
-const START_DATE = new Date('2026-11-01T20:50:00');
-
+// ==========================================
+// 6. СЧЁТЧИК «МЫ ВМЕСТЕ»
+// ==========================================
 const elDays    = document.getElementById('days');
 const elHours   = document.getElementById('hours');
 const elMinutes = document.getElementById('minutes');
 const elSeconds = document.getElementById('seconds');
 
-function pad(n) { return String(n).padStart(2, '0'); }
+const lblDays    = document.getElementById('daysLabel');
+const lblHours   = document.getElementById('hoursLabel');
+const lblMinutes = document.getElementById('minutesLabel');
+const lblSeconds = document.getElementById('secondsLabel');
+
+function pad(n) {
+  return String(n).padStart(2, '0');
+}
+
+function plural(n, forms) {
+  const n10 = n % 10;
+  const n100 = n % 100;
+
+  if (n10 === 1 && n100 !== 11) return forms[0];
+  if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return forms[1];
+  return forms[2];
+}
 
 function setValue(el, value) {
   const str = String(value);
@@ -155,9 +228,9 @@ function setValue(el, value) {
 
 function updateCounter() {
   const now = new Date();
-  let diff = now - START_DATE;
+  const diff = now - START_DATE;
 
-  if (diff < 0) {           // если дата в будущем — показываем нули
+  if (diff < 0) {
     setValue(elDays, 0);
     setValue(elHours, '00');
     setValue(elMinutes, '00');
@@ -175,7 +248,88 @@ function updateCounter() {
   setValue(elHours, pad(hours));
   setValue(elMinutes, pad(minutes));
   setValue(elSeconds, pad(seconds));
+
+  lblDays.textContent    = plural(days,    ['день', 'дня', 'дней']);
+  lblHours.textContent   = plural(hours,   ['час', 'часа', 'часов']);
+  lblMinutes.textContent = plural(minutes, ['минута', 'минуты', 'минут']);
+  lblSeconds.textContent = plural(seconds, ['секунда', 'секунды', 'секунд']);
 }
 
 updateCounter();
 setInterval(updateCounter, 1000);
+
+
+// ==========================================
+// 7. ПИСЬМО С ПЕЧАТАЮЩИМСЯ ТЕКСТОМ
+// ==========================================
+const btn      = document.getElementById('btn');
+const overlay  = document.getElementById('letterOverlay');
+const closeBtn = document.getElementById('letterClose');
+const letterEl = overlay.querySelector('.letter');
+const textEl   = document.getElementById('letterText');
+
+let typingTimer = null;
+
+function startTyping() {
+  textEl.textContent = '';
+  textEl.classList.remove('done');
+
+  const chars = Array.from(LETTER_TEXT);
+  let i = 0;
+
+  typingTimer = setInterval(() => {
+    if (i < chars.length) {
+      textEl.textContent += chars[i];
+      i++;
+
+      if (letterEl.scrollHeight > letterEl.clientHeight) {
+        letterEl.scrollTop = letterEl.scrollHeight;
+      }
+    } else {
+      clearInterval(typingTimer);
+      typingTimer = null;
+      textEl.classList.add('done');
+    }
+  }, TYPING_SPEED);
+}
+
+function openLetter() {
+  if (typingTimer) {
+    clearInterval(typingTimer);
+    typingTimer = null;
+  }
+
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+
+  setTimeout(() => {
+    if (overlay.classList.contains('open')) {
+      startTyping();
+    }
+  }, 950);
+}
+
+function closeLetter() {
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+
+  if (typingTimer) {
+    clearInterval(typingTimer);
+    typingTimer = null;
+  }
+}
+
+btn.addEventListener('click', openLetter);
+closeBtn.addEventListener('click', closeLetter);
+
+overlay.addEventListener('click', (e) => {
+  if (e.target === overlay) closeLetter();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && overlay.classList.contains('open')) {
+    closeLetter();
+  }
+});
