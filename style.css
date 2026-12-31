@@ -1,31 +1,78 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+
+
+html {
+  height: 100%;
+  background-color: #0b1a3a;
+  background-image: linear-gradient(180deg, #0b1a3a 0%, #1a2b6b 50%, #2e1a5e 100%);
+  background-attachment: fixed;
+  background-size: cover;
+  color-scheme: dark;
+}
+
 body {
+  width: 100%;
   min-height: 100vh;
+  min-height: 100dvh; /* реальная высота на iOS */
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Segoe UI', sans-serif;
-  background: linear-gradient(180deg, #0b1a3a 0%, #1a2b6b 50%, #2e1a5e 100%);
-  overflow: hidden;
+  background: transparent;
   position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
 }
 
 .card {
   position: relative;
   z-index: 10;
   background: rgba(10, 20, 50, 0.35);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 24px;
-  padding: 50px 40px;
-  max-width: 520px;
-  margin: 20px;
+  padding: 40px 32px;
+  max-width: 560px;
+  margin: auto;
   text-align: center;
   color: #fff;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  animation: fadeIn 1.5s ease;
+  animation:
+    fadeIn 1.5s ease,
+    card-blink 3.2s ease-in-out infinite;
+}
+
+@keyframes card-blink {
+  0%, 100% {
+    box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 16px rgba(255,107,157,.2);
+  }
+  50% {
+    box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 34px rgba(255,200,100,.5);
+  }
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 22px 15px 20px;
+    margin: 8px;
+    max-width: calc(100vw - 16px);
+    border-radius: 20px;
+    background: rgba(10, 20, 50, 0.32);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+  h1 { font-size: 1.5rem; margin-bottom: 12px; }
+  .message { font-size: 0.9rem; line-height: 1.5; margin-bottom: 16px; }
+  .btn { padding: 12px 24px; font-size: 0.95rem; }
 }
 
 @keyframes fadeIn {
