@@ -7,17 +7,17 @@ const LETTER_TEXT = `С Новым Годом, моя зайка!
 
 Спасибо, что ты есть. За твой смех, за твои глаза, за каждый день, который ты делаешь ярче.
 
-Я тебя очень люблю.`;
+Я тебя очень люблю!`;
 
 const TYPING_SPEED = 38;
 
 
 const PHOTOS = [
   { src: 'photos/1.jpg', caption: 'Наша первое фото' },
-  { src: 'photos/2.jpg', caption: 'Стичи' },
+  { src: 'photos/2.jpg', caption: 'Стичи)' },
   { src: 'photos/3.jpg', caption: 'Подарок от тебя' },
   { src: 'photos/4.jpg', caption: 'Мы <3' },
-  { src: 'photos/5.jpg', caption: 'Лучший подарок' },
+  { src: 'photos/5.jpg', caption: 'Лучший подарок^^' },
   { src: 'photos/6.jpg', caption: '' },
 ];
 
