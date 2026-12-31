@@ -1,13 +1,12 @@
 <div align="center">
 
-![Баннер](assets/banner.svg)
 
 # 🎄 С Новым Годом, любимая ❤️
 
 **Персональный новогодний сайт-поздравление: неоновая надпись, гирлянда, снежинки, счётчик «мы вместе», письмо с печатающимся текстом и галерея наших фото.**
 
 [![Открыть сайт](https://img.shields.io/badge/🎁_Открыть_сайт-ff6b9d?style=for-the-badge&logoColor=white)](https://mafickx.github.io/newyear-girlfriend/)
-[![GitHub Pages](https://img.shields.io/badge/hosted_on-GitHub_Pages-222?style=for-the-badge&logo=githubpages&logoColor=white)](https://github.com/Mafickx/newyear-girlfriend)
+[![GitHub Pages](https://img.shields.io/badge/hosted_on-GitHub_Pages-222?style=for-the-badge&logo=githubpages&logoColor=white)](https://github.com/Mafickx)
 
 ![HTML](https://img.shields.io/badge/HTML5-e34f26?style=flat-square&logo=html5&logoColor=white)
 ![CSS](https://img.shields.io/badge/CSS3-1572b6?style=flat-square&logo=css3&logoColor=white)
@@ -34,7 +33,7 @@
 
 Сайт задеплоен на GitHub Pages:
 
-👉 **[https://USERNAME.github.io/REPO/](https://USERNAME.github.io/REPO/)**
+👉 **[https://mafickx.github.io/newyear-girlfriend/](https://mafickx.github.io/newyear-girlfriend/)**
 
 ## 🛠 Как поменять под себя
 
