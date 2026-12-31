@@ -134,10 +134,8 @@ window.addEventListener('touchmove', (e) => {
 window.addEventListener('touchend', () => {
   glow.classList.remove('visible');
 });
-// ===== Счётчик «Мы вместе» =====
-// 📅 УКАЖИ ЗДЕСЬ ДАТУ ВАШЕГО ЗНАКОМСТВА / НАЧАЛА ОТНОШЕНИЙ
-// Формат: 'YYYY-MM-DDTHH:MM:SS' (локальное время)
-const START_DATE = new Date('2023-12-31T00:00:00');
+
+const START_DATE = new Date('2026-11-01T20:50:00');
 
 const elDays    = document.getElementById('days');
 const elHours   = document.getElementById('hours');
