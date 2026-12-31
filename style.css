@@ -3,28 +3,24 @@
 
 
 html {
-  height: 100%;
-  background-color: #0b1a3a;
-  background-image: linear-gradient(180deg, #0b1a3a 0%, #1a2b6b 50%, #2e1a5e 100%);
-  background-attachment: fixed;
-  background-size: cover;
-  color-scheme: dark;
+  background: #0b1a3a;          /* тёмный фолбэк — белого не будет никогда */
+  min-height: 100%;
+  overscroll-behavior: none;
 }
 
 body {
-  width: 100%;
   min-height: 100vh;
-  min-height: 100dvh; /* реальная высота на iOS */
+  min-height: 100lvh;           /* покрывает весь экран даже за тулбаром */
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Segoe UI', sans-serif;
-  background: transparent;
+  background: linear-gradient(180deg, #0b1a3a 0%, #1a2b6b 50%, #2e1a5e 100%);
+  background-color: #0b1a3a;
+  background-repeat: no-repeat;
   position: relative;
   overflow-x: hidden;
-  overflow-y: auto;
   overscroll-behavior: none;
-  -webkit-overflow-scrolling: touch;
   padding:
     env(safe-area-inset-top)
     env(safe-area-inset-right)
