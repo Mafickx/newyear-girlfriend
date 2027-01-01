@@ -339,6 +339,7 @@ let flipAnimating = false;
 let openFallback = null;
 let swipeMoved = false;
 let switching = false;
+const preloaded = [];
 
 function resetMediaTransform() {
   lightboxMedia.style.transition = '';
@@ -390,6 +391,7 @@ function preloadPhotos() {
   PHOTOS.forEach((photo) => {
     const im = new Image();
     im.src = photo.src;
+    preloaded.push(im);
   });
 }
 
@@ -426,7 +428,33 @@ function showPhoto(index) {
     lightboxImg.onerror();
   }
 }
+function whenImageReady(img, cb) {
+  const run = () => {
+    if (img.decode) {
+      img.decode().then(cb).catch(cb);
+    } else {
+      cb();
+    }
+  };
 
+  if (img.complete && img.naturalWidth > 0) {
+    run();
+    return;
+  }
+
+  let called = false;
+  const done = () => {
+    if (called) return;
+    called = true;
+    img.removeEventListener('load', done);
+    img.removeEventListener('error', done);
+    run();
+  };
+
+  img.addEventListener('load', done);
+  img.addEventListener('error', done);
+  setTimeout(done, 300); // страховка, чтобы не зависнуть
+}
 // Плавное перелистывание: старая уезжает, новая выезжает с другой стороны
 function animateSwitchTo(newIndex, dir) {
   if (switching || flipAnimating) return;
@@ -436,35 +464,39 @@ function animateSwitchTo(newIndex, dir) {
 
   const media = lightboxMedia;
 
-  // 1. Уводим старую картинку
+  // 1. Старая картинка уезжает
   media.style.transition = 'transform 0.18s ease, opacity 0.18s ease';
   media.style.transform = `translateX(${-42 * dir}px) scale(0.96)`;
   media.style.opacity = '0';
 
   setTimeout(() => {
-    // 2. Меняем на новую
+    // 2. Подменяем src
     showPhoto(newIndex);
 
-    // 3. Ставим новую в стартовую позицию с противоположной стороны
-    media.style.transition = 'none';
-    media.style.transform = `translateX(${42 * dir}px) scale(1.04)`;
-    media.style.opacity = '0';
-    void media.offsetWidth;
+    // 3. Ждём, пока новая картинка декодируется, и только потом анимируем
+    const startEnter = () => {
+      media.style.transition = 'none';
+      media.style.transform = `translateX(${42 * dir}px) scale(1.04)`;
+      media.style.opacity = '0';
+      void media.offsetWidth;
 
-    requestAnimationFrame(() => {
-      media.style.transition =
-        'transform 0.28s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.28s ease';
-      media.style.transform = 'translateX(0) scale(1)';
-      media.style.opacity = '1';
-    });
+      requestAnimationFrame(() => {
+        media.style.transition =
+          'transform 0.28s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.28s ease';
+        media.style.transform = 'translateX(0) scale(1)';
+        media.style.opacity = '1';
+      });
 
-    setTimeout(() => {
-      media.style.transition = '';
-      media.style.transform = '';
-      media.style.opacity = '';
-      lightbox.classList.remove('switching');
-      switching = false;
-    }, 340);
+      setTimeout(() => {
+        media.style.transition = '';
+        media.style.transform = '';
+        media.style.opacity = '';
+        lightbox.classList.remove('switching');
+        switching = false;
+      }, 340);
+    };
+
+    whenImageReady(lightboxImg, startEnter);
   }, 190);
 }
 

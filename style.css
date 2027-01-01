@@ -795,7 +795,36 @@ h1 {
   padding: 64px 54px;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;  touch-action: none;
+  overscroll-behavior: contain;
+    touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.lightbox-media {
+  touch-action: none;
+  will-change: transform, opacity;
+}
+
+.lightbox-img {
+  touch-action: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.lightbox-media {
+  touch-action: none;
+  will-change: transform, opacity;
+}
+
+.lightbox-img {
+  touch-action: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none
 }
 
 .lightbox.open {
