@@ -80,11 +80,21 @@
   </div>
 
   <!-- Лайтбокс -->
+    <!-- Лайтбокс -->
   <div class="lightbox" id="lightbox" aria-hidden="true">
     <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Закрыть фото">✕</button>
     <button class="lightbox-nav prev" id="lightboxPrev" type="button" aria-label="Предыдущее фото">‹</button>
     <button class="lightbox-nav next" id="lightboxNext" type="button" aria-label="Следующее фото">›</button>
 
+    <div class="lightbox-stage">
+      <div class="lightbox-media" id="lightboxMedia">
+        <img class="lightbox-img" id="lightboxImg" alt="">
+        <div class="lightbox-placeholder" id="lightboxPlaceholder">📷</div>
+      </div>
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+  
     <div class="lightbox-stage">
       <img class="lightbox-img" id="lightboxImg" alt="">
       <div class="lightbox-placeholder" id="lightboxPlaceholder">📷</div>

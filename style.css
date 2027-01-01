@@ -255,7 +255,9 @@ h1 {
 .garland .bulb {
   animation: bulb-twinkle 2s ease-in-out infinite;
 }
-
+.gallery-item:active {
+  transform: scale(0.96);
+}
 .garland .bulb circle {
   filter:
     drop-shadow(0 0 5px var(--c))
@@ -664,7 +666,6 @@ h1 {
   color: #ffd7a8;
   padding: 24px;
 }
-
 /* ===== Лайтбокс ===== */
 .lightbox {
   position: fixed;
@@ -679,13 +680,13 @@ h1 {
   padding: 64px 54px;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
 }
 
 .lightbox.open {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.35s ease, visibility 0s linear 0s;
+  transition: opacity 0.3s ease, visibility 0s linear 0s;
 }
 
 .lightbox-stage {
@@ -694,16 +695,15 @@ h1 {
   align-items: center;
   max-width: min(760px, calc(100vw - 120px));
   max-height: 80dvh;
-  transform: scale(0.9);
-  opacity: 0;
-  transition:
-    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 0.35s ease;
 }
 
-.lightbox.open .lightbox-stage {
-  transform: scale(1);
-  opacity: 1;
+.lightbox-media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  will-change: transform;
 }
 
 .lightbox-img {
@@ -722,6 +722,7 @@ h1 {
   display: none;
   width: min(78vw, 420px);
   height: min(60dvh, 420px);
+  max-width: 100%;
   border-radius: 14px;
   background: linear-gradient(135deg, rgba(255, 107, 157, 0.3), rgba(94, 242, 255, 0.22));
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -739,6 +740,16 @@ h1 {
   color: #ffd7a8;
   text-align: center;
   min-height: 1.4em;
+  opacity: 0;
+  transition: opacity 0.3s ease 0.1s;
+}
+
+.lightbox.open .lightbox-caption { opacity: 1; }
+
+/* Пока идёт полёт — подпись скрыта */
+.lightbox.flipping .lightbox-caption {
+  opacity: 0;
+  transition: opacity 0.15s ease;
 }
 
 .lightbox-close {
@@ -782,7 +793,6 @@ h1 {
 .lightbox-nav:hover { background: rgba(255, 255, 255, 0.25); }
 .lightbox-nav.prev { left: 12px; }
 .lightbox-nav.next { right: 12px; }
-
 
 @media (max-width: 600px) {
   .card {

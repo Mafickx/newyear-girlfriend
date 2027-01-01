@@ -317,21 +317,33 @@ overlay.addEventListener('click', (e) => {
   if (e.target === overlay) closeLetter();
 });
 
-
-const galleryBtn   = document.getElementById('galleryBtn');
+// ==========================================
+// 8. ГАЛЕРЕЯ + ЛАЙТБОКС (FLIP-анимация)
+// ==========================================
+const galleryBtn     = document.getElementById('galleryBtn');
 const galleryOverlay = document.getElementById('galleryOverlay');
-const galleryClose = document.getElementById('galleryClose');
-const galleryGrid  = document.getElementById('galleryGrid');
+const galleryClose   = document.getElementById('galleryClose');
+const galleryGrid    = document.getElementById('galleryGrid');
 
-const lightbox           = document.getElementById('lightbox');
-const lightboxImg        = document.getElementById('lightboxImg');
+const lightbox            = document.getElementById('lightbox');
+const lightboxMedia       = document.getElementById('lightboxMedia');
+const lightboxImg         = document.getElementById('lightboxImg');
 const lightboxPlaceholder = document.getElementById('lightboxPlaceholder');
-const lightboxCaption    = document.getElementById('lightboxCaption');
-const lightboxClose      = document.getElementById('lightboxClose');
-const lightboxPrev       = document.getElementById('lightboxPrev');
-const lightboxNext       = document.getElementById('lightboxNext');
+const lightboxCaption     = document.getElementById('lightboxCaption');
+const lightboxClose       = document.getElementById('lightboxClose');
+const lightboxPrev        = document.getElementById('lightboxPrev');
+const lightboxNext        = document.getElementById('lightboxNext');
 
 let currentPhotoIndex = 0;
+let flipAnimating = false;
+let swipeMoved = false;
+
+function resetMediaTransform() {
+  lightboxMedia.style.transition = '';
+  lightboxMedia.style.transform = '';
+  lightbox.classList.remove('flipping');
+  flipAnimating = false;
+}
 
 function buildGallery() {
   galleryGrid.innerHTML = '';
@@ -362,7 +374,7 @@ function buildGallery() {
     cap.textContent = photo.caption || '';
 
     item.append(img, cap);
-    item.addEventListener('click', () => openLightbox(i));
+    item.addEventListener('click', () => openLightbox(i, item));
 
     galleryGrid.appendChild(item);
   });
@@ -399,17 +411,142 @@ function showPhoto(index) {
   if (lightboxImg.complete && lightboxImg.naturalWidth === 0) {
     lightboxImg.onerror();
   }
+
+  // если листаем — сбрасываем возможный FLIP
+  if (!flipAnimating) {
+    resetMediaTransform();
+  }
 }
 
-function openLightbox(index) {
-  showPhoto(index);
+function openLightbox(index, tile) {
+  currentPhotoIndex = (index + PHOTOS.length) % PHOTOS.length;
+  showPhoto(currentPhotoIndex);
+
   lightbox.classList.add('open');
   lightbox.setAttribute('aria-hidden', 'false');
+
+  if (!tile) return;
+
+  const firstRect = tile.getBoundingClientRect();
+  const media = lightboxMedia;
+
+  // сбрасываем возможные прошлые трансформы
+  media.style.transition = 'none';
+  media.style.transform = 'none';
+  void media.offsetWidth;
+
+  const startFlip = () => {
+    if (!lightbox.classList.contains('open')) return;
+
+    media.style.transition = 'none';
+    media.style.transform = 'none';
+    void media.offsetWidth;
+
+    const lastRect = media.getBoundingClientRect();
+    if (!lastRect.width || !lastRect.height) return; // ещё не загрузилось
+
+    const dx = (firstRect.left + firstRect.width / 2) -
+               (lastRect.left + lastRect.width / 2);
+    const dy = (firstRect.top + firstRect.height / 2) -
+               (lastRect.top + lastRect.height / 2);
+    const scaleX = firstRect.width / lastRect.width;
+    const scaleY = firstRect.height / lastRect.height;
+
+    media.style.transformOrigin = 'center center';
+    media.style.transform = `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`;
+
+    lightbox.classList.add('flipping');
+    flipAnimating = true;
+
+    requestAnimationFrame(() => {
+      media.style.transition = 'transform 0.5s cubic-bezier(0.22, 0.8, 0.2, 1)';
+      media.style.transform = 'translate(0, 0) scale(1, 1)';
+    });
+
+    const done = () => {
+      media.removeEventListener('transitionend', done);
+      resetMediaTransform();
+    };
+    media.addEventListener('transitionend', done);
+    setTimeout(done, 700);
+  };
+
+  const img = lightboxImg;
+  if (img.complete && img.naturalWidth > 0) {
+    startFlip();
+  } else {
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      startFlip();
+    };
+    img.addEventListener('load', start, { once: true });
+    img.addEventListener('error', start, { once: true });
+    setTimeout(start, 350);
+  }
 }
 
-function closeLightbox() {
+function closeLightboxImmediate() {
   lightbox.classList.remove('open');
   lightbox.setAttribute('aria-hidden', 'true');
+  resetMediaTransform();
+}
+
+function closeLightboxAnimated() {
+  if (!lightbox.classList.contains('open')) return;
+
+  // если ещё летит открытие — просто сбросим
+  if (flipAnimating) {
+    resetMediaTransform();
+  }
+
+  const tile = galleryGrid.children[currentPhotoIndex];
+  if (!tile) {
+    closeLightboxImmediate();
+    return;
+  }
+
+  const firstRect = lightboxMedia.getBoundingClientRect();
+  const lastRect = tile.getBoundingClientRect();
+
+  // если плитка вне видимой области — закрываем без полёта
+  if (
+    lastRect.bottom < -80 ||
+    lastRect.top > window.innerHeight + 80 ||
+    lastRect.right < -80 ||
+    lastRect.left > window.innerWidth + 80
+  ) {
+    closeLightboxImmediate();
+    return;
+  }
+
+  const dx = (lastRect.left + lastRect.width / 2) -
+             (firstRect.left + firstRect.width / 2);
+  const dy = (lastRect.top + lastRect.height / 2) -
+             (firstRect.top + firstRect.height / 2);
+  const scaleX = lastRect.width / firstRect.width;
+  const scaleY = lastRect.height / firstRect.height;
+
+  lightboxMedia.style.transition = 'none';
+  lightboxMedia.style.transform = 'none';
+  void lightboxMedia.offsetWidth;
+  lightboxMedia.style.transformOrigin = 'center center';
+  void lightboxMedia.offsetWidth;
+
+  requestAnimationFrame(() => {
+    lightboxMedia.style.transition = 'transform 0.45s cubic-bezier(0.22, 0.8, 0.2, 1)';
+    lightboxMedia.style.transform = `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`;
+    lightbox.classList.add('flipping');
+    flipAnimating = true;
+  });
+
+  const finish = () => {
+    lightboxMedia.removeEventListener('transitionend', finish);
+    closeLightboxImmediate();
+  };
+  lightboxMedia.addEventListener('transitionend', finish);
+  setTimeout(finish, 600);
 }
 
 galleryBtn.addEventListener('click', openGallery);
@@ -419,35 +556,53 @@ galleryOverlay.addEventListener('click', (e) => {
   if (e.target === galleryOverlay) closeGallery();
 });
 
-lightboxClose.addEventListener('click', closeLightbox);
+lightboxClose.addEventListener('click', closeLightboxAnimated);
 
 lightbox.addEventListener('click', (e) => {
-  if (e.target === lightbox) closeLightbox();
+  if (e.target === lightbox) closeLightboxAnimated();
 });
 
-lightboxPrev.addEventListener('click', () => showPhoto(currentPhotoIndex - 1));
-lightboxNext.addEventListener('click', () => showPhoto(currentPhotoIndex + 1));
+// тап по самому фото тоже закрывает (как в Telegram)
+lightboxMedia.addEventListener('click', () => {
+  if (swipeMoved) return;
+  closeLightboxAnimated();
+});
+
+lightboxPrev.addEventListener('click', (e) => {
+  e.stopPropagation();
+  showPhoto(currentPhotoIndex - 1);
+});
+
+lightboxNext.addEventListener('click', (e) => {
+  e.stopPropagation();
+  showPhoto(currentPhotoIndex + 1);
+});
 
 // Свайпы в лайтбоксе
 let touchStartX = null;
 
 lightbox.addEventListener('touchstart', (e) => {
   touchStartX = e.touches[0].clientX;
+  swipeMoved = false;
 }, { passive: true });
 
 lightbox.addEventListener('touchend', (e) => {
   if (touchStartX === null) return;
+
   const dx = e.changedTouches[0].clientX - touchStartX;
   if (Math.abs(dx) > 50) {
+    swipeMoved = true;
     showPhoto(currentPhotoIndex + (dx < 0 ? 1 : -1));
+    setTimeout(() => { swipeMoved = false; }, 300);
   }
   touchStartX = null;
 }, { passive: true });
 
+// Клавиатура
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (lightbox.classList.contains('open')) {
-      closeLightbox();
+      closeLightboxAnimated();
       return;
     }
     if (galleryOverlay.classList.contains('open')) {
