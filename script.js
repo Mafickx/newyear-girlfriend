@@ -317,8 +317,8 @@ overlay.addEventListener('click', (e) => {
   if (e.target === overlay) closeLetter();
 });
 
-/// ==========================================
-// 8. ГАЛЕРЕЯ + ЛАЙТБОКС (FLIP v2)
+// ==========================================
+// 8. ГАЛЕРЕЯ + ЛАЙТБОКС (FLIP + слайд-перелистывание)
 // ==========================================
 const galleryBtn     = document.getElementById('galleryBtn');
 const galleryOverlay = document.getElementById('galleryOverlay');
@@ -338,6 +338,7 @@ let currentPhotoIndex = 0;
 let flipAnimating = false;
 let openFallback = null;
 let swipeMoved = false;
+let switching = false;
 
 function resetMediaTransform() {
   lightboxMedia.style.transition = '';
@@ -345,6 +346,7 @@ function resetMediaTransform() {
   lightboxMedia.style.transformOrigin = '';
   lightboxMedia.style.opacity = '';
   lightbox.classList.remove('flipping');
+  lightbox.classList.remove('switching');
   flipAnimating = false;
 }
 
@@ -383,6 +385,14 @@ function buildGallery() {
   });
 }
 
+// Предзагрузка, чтобы перелистывание было мгновенным
+function preloadPhotos() {
+  PHOTOS.forEach((photo) => {
+    const im = new Image();
+    im.src = photo.src;
+  });
+}
+
 function openGallery() {
   galleryOverlay.classList.add('open');
   galleryOverlay.setAttribute('aria-hidden', 'false');
@@ -393,6 +403,7 @@ function closeGallery() {
   galleryOverlay.setAttribute('aria-hidden', 'true');
 }
 
+// Мгновенная установка фото (без анимации)
 function showPhoto(index) {
   if (!PHOTOS.length) return;
 
@@ -416,6 +427,55 @@ function showPhoto(index) {
   }
 }
 
+// Плавное перелистывание: старая уезжает, новая выезжает с другой стороны
+function animateSwitchTo(newIndex, dir) {
+  if (switching || flipAnimating) return;
+
+  switching = true;
+  lightbox.classList.add('switching');
+
+  const media = lightboxMedia;
+
+  // 1. Уводим старую картинку
+  media.style.transition = 'transform 0.18s ease, opacity 0.18s ease';
+  media.style.transform = `translateX(${-42 * dir}px) scale(0.96)`;
+  media.style.opacity = '0';
+
+  setTimeout(() => {
+    // 2. Меняем на новую
+    showPhoto(newIndex);
+
+    // 3. Ставим новую в стартовую позицию с противоположной стороны
+    media.style.transition = 'none';
+    media.style.transform = `translateX(${42 * dir}px) scale(1.04)`;
+    media.style.opacity = '0';
+    void media.offsetWidth;
+
+    requestAnimationFrame(() => {
+      media.style.transition =
+        'transform 0.28s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.28s ease';
+      media.style.transform = 'translateX(0) scale(1)';
+      media.style.opacity = '1';
+    });
+
+    setTimeout(() => {
+      media.style.transition = '';
+      media.style.transform = '';
+      media.style.opacity = '';
+      lightbox.classList.remove('switching');
+      switching = false;
+    }, 340);
+  }, 190);
+}
+
+function changePhoto(direction) {
+  if (!PHOTOS.length) return;
+  if (switching || flipAnimating) return;
+
+  const newIndex = (currentPhotoIndex + direction + PHOTOS.length) % PHOTOS.length;
+  animateSwitchTo(newIndex, direction);
+}
+
 function openLightbox(index, tile) {
   if (openFallback) {
     clearTimeout(openFallback);
@@ -424,7 +484,6 @@ function openLightbox(index, tile) {
 
   const media = lightboxMedia;
 
-  // Прячем картинку до того, как поставим её на место плитки
   media.style.transition = 'none';
   media.style.opacity = '0';
 
@@ -441,7 +500,6 @@ function openLightbox(index, tile) {
 
   const firstRect = tile.getBoundingClientRect();
 
-  // Натуральное положение/размер медиа в лайтбоксе
   media.style.transition = 'none';
   media.style.transform = 'none';
   void media.offsetWidth;
@@ -511,8 +569,6 @@ function openLightbox(index, tile) {
 }
 
 function hideLightboxInstant() {
-  // Мгновенно скрываем оверлей (без fade!),
-  // картинку НЕ сбрасываем — она остаётся ровно на месте плитки под скрытым оверлеем
   lightbox.style.transition = 'none';
   lightbox.classList.remove('open');
   lightbox.setAttribute('aria-hidden', 'true');
@@ -520,7 +576,9 @@ function hideLightboxInstant() {
   lightbox.style.transition = '';
 
   lightbox.classList.remove('flipping');
+  lightbox.classList.remove('switching');
   flipAnimating = false;
+  switching = false;
   lightboxMedia.style.opacity = '';
 }
 
@@ -532,7 +590,15 @@ function closeLightboxAnimated() {
     openFallback = null;
   }
 
-  // Если ещё летит открытие — просто прячем без анимации
+  // Если сейчас идёт перелистывание — просто закрываем без FLIP
+  if (switching) {
+    lightboxMedia.style.transition = '';
+    lightboxMedia.style.transform = '';
+    lightboxMedia.style.opacity = '';
+    hideLightboxInstant();
+    return;
+  }
+
   if (flipAnimating) {
     hideLightboxInstant();
     return;
@@ -615,18 +681,18 @@ lightbox.addEventListener('click', (e) => {
 });
 
 lightboxMedia.addEventListener('click', () => {
-  if (swipeMoved) return;
+  if (swipeMoved || switching) return;
   closeLightboxAnimated();
 });
 
 lightboxPrev.addEventListener('click', (e) => {
   e.stopPropagation();
-  showPhoto(currentPhotoIndex - 1);
+  changePhoto(-1);
 });
 
 lightboxNext.addEventListener('click', (e) => {
   e.stopPropagation();
-  showPhoto(currentPhotoIndex + 1);
+  changePhoto(1);
 });
 
 let touchStartX = null;
@@ -642,8 +708,8 @@ lightbox.addEventListener('touchend', (e) => {
   const dx = e.changedTouches[0].clientX - touchStartX;
   if (Math.abs(dx) > 50) {
     swipeMoved = true;
-    showPhoto(currentPhotoIndex + (dx < 0 ? 1 : -1));
-    setTimeout(() => { swipeMoved = false; }, 300);
+    changePhoto(dx < 0 ? 1 : -1);
+    setTimeout(() => { swipeMoved = false; }, 320);
   }
   touchStartX = null;
 }, { passive: true });
@@ -665,9 +731,10 @@ document.addEventListener('keydown', (e) => {
   }
 
   if (lightbox.classList.contains('open')) {
-    if (e.key === 'ArrowLeft') showPhoto(currentPhotoIndex - 1);
-    if (e.key === 'ArrowRight') showPhoto(currentPhotoIndex + 1);
+    if (e.key === 'ArrowLeft') changePhoto(-1);
+    if (e.key === 'ArrowRight') changePhoto(1);
   }
 });
 
 buildGallery();
+preloadPhotos();

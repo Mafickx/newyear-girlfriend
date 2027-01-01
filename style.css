@@ -951,3 +951,52 @@ h1 {
   .lightbox-nav.prev { left: 6px; }
   .lightbox-nav.next { right: 6px; }
 }
+.letter-close,
+.gallery-close,
+.lightbox-close,
+.lightbox-nav {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.07) 50%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 18px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+}
+
+/* письмо светлое — там крестик должен остаться тёмным */
+.letter-close {
+  color: #6b4f2a;
+  text-shadow: none;
+  background: linear-gradient(
+    135deg,
+    rgba(120, 90, 50, 0.16) 0%,
+    rgba(120, 90, 50, 0.06) 50%,
+    rgba(120, 90, 50, 0.14) 100%
+  );
+  border-color: rgba(120, 90, 50, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 4px 12px rgba(120, 90, 50, 0.18);
+}
+
+.letter-close:hover {
+  background: rgba(120, 90, 50, 0.24);
+}
+/* Пока идёт перелистывание — подпись не мелькает */
+.lightbox.switching .lightbox-caption {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+/* Плавность для самой медиа-картинки при листании */
+.lightbox-media {
+  transition: none; /* управляем через inline-стили в JS */
+}
